@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore Jogja</title>
+
+<style>
+/* RESET */
+*{
+    padding:0;
+    margin:0;
+    box-sizing:border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+/* BACKGROUND */
+body{
+    background-image:url("https://i.pinimg.com/1200x/42/c2/7c/42c27cb4fce7a494481a5b77bb38ca95.jpg") ;
+}
+
+/* NAVBAR */
+header{
+    width:100%;
+    background:#1e1e1e;
+    padding:15px 60px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+}
+header h1{
+    color:#fff;
+    font-size:22px;
+    font-weight:600;
+}
+header nav ul{
+    list-style:none;
+    display:flex;
+    gap:25px;
+}
+header nav ul li a{
+    color:#fff;
+    text-decoration:none;
+    font-size:14px;
+}
+
+/* HERO */
+.hero-box{
+    height:83vh;
+    background:url('malioboro.jpg') center/cover no-repeat;
+    padding:140px 70px;
+    color:#fff;
+}
+.hero-box h2{
+    font-size:50px;
+}
+.hero-box p{
+    max-width:420px;
+    margin-top:12px;
+}
+
+/* SEARCH + FILTER */
+.tools{
+    margin:45px 0 25px;
+    text-align:center;
+}
+.tools input{
+    width:250px;
+    padding:8px 12px;
+    border:1px solid #bbb;
+    border-radius:6px;
+}
+.tools button{
+    padding:8px 14px;
+    border:none;
+    border-radius:6px;
+    margin-left:6px;
+    background:#2c2c2c;
+    color:white;
+    cursor:pointer;
+    font-size:13px;
+}
+.tools button.selected{
+    background:#e79b14;
+}
+
+/* CARD WRAPPER */
+#list-wisata{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:25px;
+    padding:0 25px;
+}
+
+/* CARD ITEM */
+.item{
+    width:255px;
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+    overflow:hidden;
+    text-align:center;
+}
+.item img{
+    width:100%;
+    height:160px;
+    object-fit:cover;
+}
+.item h3{
+    margin:10px 0 3px;
+}
+.item p{
+    font-size:13px;
+    color:#444;
+}
+.item button{
+    margin:4px;
+    padding:6px 10px;
+    border:none;
+    cursor:pointer;
+    border-radius:6px;
+}
+.btn-detail{
+    background:#006bd6;
+    color:#fff;
+}
+.btn-fav{
+    background:#e79b14;
+    color:#fff;
+}
+
+/* MODAL */
+#popup{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.65);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+.popup-box{
+    width:340px;
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    text-align:center;
+}
+
+/* FOOTER */
+footer{
+    background:#111;
+    margin-top:60px;
+    padding:25px;
+    text-align:center;
+    color:#fff;
+}
+footer form{
+    margin-top:10px;
+}
+footer input{
+    padding:7px 10px;
+    margin:4px;
+    border-radius:6px;
+    border:1px solid #aaa;
+}
+footer button{
+    padding:7px 12px;
+    background:#f39c12;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header>
+    <h1>Explore Jogja</h1>
+    <nav>
+        <ul>
+            <li><a href="#beranda">Home</a></li>
+            <li><a href="#daftar">Wisata</a></li>
+            <li><a href="#kontak">Kontak</a></li>
+        </ul>
+    </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero-box" id="beranda">
+    <h2>JOGJA</h2>
+    <p>Temukan pesona Jogja dari keindahan alam, budaya, hingga kuliner lokal yang unik.</p>
+</section>
+
+<!-- SEARCH & CATEGORY -->
+<div class="tools" id="daftar">
+    <input type="text" id="cari" placeholder="Cari destinasi...">
+    <button data-type="Semua" class="selected">Semua</button>
+    <button data-type="Pantai">Pantai</button>
+    <button data-type="Pegunungan">Pegunungan</button>
+    <button data-type="Budaya">Budaya</button>
+</div>
+
+<!-- CARD LIST -->
+<div id="list-wisata"></div>
+
+<!-- MODAL -->
+<div id="popup">
+    <div class="popup-box">
+        <h3 id="popTitle"></h3>
+        <p id="popText"></p>
+        <button onclick="popup.style.display='none'">Tutup</button>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="kontak">
+    <h3>Kontak Kami</h3>
+    <form id="formData">
+        <input type="text" id="fnama" placeholder="Nama" required>
+        <input type="email" id="femail" placeholder="Email" required>
+        <button type="submit">Kirim</button>
+    </form>
+    <p style="margin-top:10px;">© 2025 Explore Jogja</p>
+</footer>
+
+<script>
+// Data Wisata
+const dataDestinasi = [
+    {nama:"Pantai Indrayanti", gambar:"indrayanti.jpg", kategori:"Pantai", teks:"Pantai berpasir putih dengan ombak tenang."},
+    {nama:"Goa Pindul", gambar:"goa pindul.jpg", kategori:"Budaya", teks:"Wisata cave tubing populer di Gunungkidul."},
+    {nama:"HeHa Sky View", gambar:"heha sky.jpg", kategori:"Pegunungan", teks:"Spot foto dengan panorama malam Jogja."},
+    {nama:"Sisa Hartaku", gambar:"sisa hartaku.jpg", kategori:"Budaya", teks:"Destinasi sejuk di lereng Merapi."},
+    {nama:"Prambanan", gambar:"prambanan.jpg", kategori:"Budaya", teks:"Destinasi indah nyaman dan aman"},
+    {nama:"Gunung Merapi", gambar:"merapi.jpg", kategori:"Pegunungan", teks:"Destinasi sejuk di lereng Merapi."}
+];
+
+let favorit = JSON.parse(localStorage.getItem("favList")) || [];
+
+const wadah = document.getElementById("list-wisata");
+const cariBox = document.getElementById("cari");
+const popup = document.getElementById("popup");
+
+// Render Card
+function tampilkan(list){
+    wadah.innerHTML = "";
+
+    list.forEach(item=>{
+        let div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+            <img src="${item.gambar}">
+            <h3>${item.nama}</h3>
+            <p>${item.kategori}</p>
+            <button class="btn-detail">Detail</button>
+            <button class="btn-fav">${favorit.includes(item.nama) ? "Hapus" : "Favorit"}</button>
+        `;
+
+        div.querySelector(".btn-detail").onclick = ()=>{
+            document.getElementById("popTitle").textContent = item.nama;
+            document.getElementById("popText").textContent = item.teks;
+            popup.style.display = "flex";
+        };
+
+        div.querySelector(".btn-fav").onclick = ()=>{
+            if(favorit.includes(item.nama)){
+                favorit = favorit.filter(a=>a !== item.nama);
+            } else {
+                favorit.push(item.nama);
+            }
+            localStorage.setItem("favList", JSON.stringify(favorit));
+            tampilkan(list);
+        };
+
+        wadah.appendChild(div);
+    });
+}
+
+tampilkan(dataDestinasi);
+
+// Search
+cariBox.addEventListener("input", ()=>{
+    let k = cariBox.value.toLowerCase();
+    let hasil = dataDestinasi.filter(w=>w.nama.toLowerCase().includes(k));
+    tampilkan(hasil);
+});
+
+// Filter kategori
+document.querySelectorAll(".tools button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+        document.querySelector(".tools .selected").classList.remove("selected");
+        btn.classList.add("selected");
+
+        let jenis = btn.dataset.type;
+
+        if(jenis === "Semua"){
+            tampilkan(dataDestinasi);
+        } else {
+            tampilkan(dataDestinasi.filter(x=>x.kategori === jenis));
+        }
+    });
+});
+
+// Form → sessionStorage
+document.getElementById("formData").addEventListener("submit", e=>{
+    e.preventDefault();
+    sessionStorage.setItem("namaUser", fnama.value);
+    sessionStorage.setItem("emailUser", femail.value);
+    alert("Data berhasil dikirim.");
+});
+</script>
+
+</body>
+</html>
